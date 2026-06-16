@@ -1,30 +1,32 @@
+from django.http import Http404
 from rest_framework import status
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
+from rest_framework.views import APIView
 from stuApp.models import Student
 from stuApp.serializers import studentSerializer
 
 # Create your views here############
 ####################################### views basados en funciones ########################################
-
-
-@api_view (['GET', 'POST']) #DEcorador  decir cuales son los verbo htpp puede manejar los que estan debajo de:
-def student_list(request): #Funcion para lo que NO usa PK
-    if request.method == 'GET': #get global, leer
-        students = Student.objects.all() # queryset conjuntos de objetos
-        serializer = studentSerializer(students, many=True)
-        return Response(serializer.data)
-
-    elif request.method == 'POST': #crear
-        serializer = studentSerializer(data=request.data)
-        if serializer.is_valid():
-            serializer.save()
-            return Response(serializer.data, status=status.HTTP_201_CREATED)
-        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+"""
+# 
+# @api_view (['GET', 'POST']) #DEcorador  decir cuales son los verbo htpp puede manejar los que estan debajo de:
+# def student_list(request): #Funcion para lo que NO usa PK
+#     if request.method == 'GET': #get global, leer
+#         students = Student.objects.all() # queryset conjuntos de objetos
+#         serializer = studentSerializer(students, many=True)
+#         return Response(serializer.data)
+# 
+#     elif request.method == 'POST': #crear
+#         serializer = studentSerializer(data=request.data)
+#         if serializer.is_valid():
+#             serializer.save()
+#             return Response(serializer.data, status=status.HTTP_201_CREATED)
+#         return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
 
 
 @api_view(['GET', 'PUT','DELETE'])
-def student_detail(request, pk):
+def student_detail(request, pk):#para lo que usa a pk
     try:
         student = Student.objects.get(pk=pk)
 
@@ -37,7 +39,7 @@ def student_detail(request, pk):
         return Response(serializer.data, status=status.HTTP_200_OK)
 
 
-    if request.method == 'PUT':
+    if request.method == 'PUT': # escribe en la base
         serializer = studentSerializer(student, data=request.data)
         if serializer.is_valid():
             serializer.save()
@@ -48,3 +50,50 @@ def student_detail(request, pk):
     if request.method == 'DELETE':
         student.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+"""
+
+######################################################## views basados en clases #################################################################################
+
+class studentlist(APIView): ############ clase sin pk
+    def get(self,request):
+        students = Student.objects.all()
+        serializer = studentSerializer(students, many=True)
+        return Response(serializer.data)
+
+    def post(self,request): # actualizar
+        serializer = studentSerializer(data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data, status=status.HTTP_201_CREATED)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+class studentdetail (APIView): ############## clase que si tiene pk
+
+    def get_object(self, pk):
+        try:
+            return Student.objects.get(pk=pk)
+        except Student.DoesNotExist:
+            raise Http404
+
+
+
+    def get(self,request,pk):
+        student = self.get_object(pk)
+        serializer = studentSerializer(student)
+        return Response(serializer.data,status=status.HTTP_200_OK)
+
+    def put(self,request,pk):
+        student = self.get_object(pk)
+        serializer = studentSerializer(student, data=request.data)
+        if serializer.is_valid():
+            serializer.save()
+            return Response(serializer.data)
+        return Response(serializer.errors, status=status.HTTP_400_BAD_REQUEST)
+
+    def delete(self,request,pk):
+       student = self.get_object(pk)
+       student.delete()
+       return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+

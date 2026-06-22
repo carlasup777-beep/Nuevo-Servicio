@@ -1,5 +1,5 @@
 from django.http import Http404
-from rest_framework import status
+from rest_framework import status, mixins, generics
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -50,7 +50,6 @@ def student_detail(request, pk):#para lo que usa a pk
     if request.method == 'DELETE':
         student.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
-"""
 
 ######################################################## views basados en clases #################################################################################
 
@@ -97,3 +96,35 @@ class studentdetail (APIView): ############## clase que si tiene pk
 
 
 
+########################################### MIXINS ########################################################
+
+#####SO/N CLASES QUE ME PERMITE HACER LAS FUNCIONES DE FORMA MAS FACIL
+
+class studentlist(mixins.ListModelMixin, mixins.CreateModelMixin,generics.GenericAPIView):
+    queryset = Student.objects.all()
+    serializer_class = studentSerializer
+    def get(self, request):
+        return self.list(request)
+    def post(self, request):
+        return self.create(request)
+
+class studentdetail(mixins.RetrieveModelMixin,mixins.UpdateModelMixin,mixins.DestroyModelMixin,generics.GenericAPIView):
+    queryset = Student.objects.all()
+    serializer_class = studentSerializer
+    def get(self, request, pk):
+        return self.retrieve(request, pk)
+    def put(self, request, pk):
+        return self.update(request, pk)
+    def delete(self, request, pk):
+        return self.destroy(request, pk)
+"""
+
+############################################ GENERIC VIEWS ##############################################
+####
+class StudentList(generics.ListCreateAPIView):
+    queryset = Student.objects.all()
+    serializer_class = studentSerializer
+
+class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
+    queryset = Student.objects.all()
+    serializer_class = studentSerializer

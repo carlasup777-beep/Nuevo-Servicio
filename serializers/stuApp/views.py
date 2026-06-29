@@ -1,13 +1,16 @@
 from django.http import Http404
-from rest_framework import status, mixins, generics
-from rest_framework.decorators import api_view
+from rest_framework.authentication import TokenAuthentication, BasicAuthentication
+from rest_framework.permissions import IsAuthenticated, DjangoModelPermissions
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from rest_framework.decorators import api_view
+from django_filters.rest_framework import DjangoFilterBackend
+from rest_framework import status, mixins, generics, filters, permissions
+from rest_framework.pagination import PageNumberPagination
 from stuApp.models import Student
 from stuApp.serializers import studentSerializer
 
-# Create your views here############
-####################################### views basados en funciones ########################################
+###################################### views basados en funciones ########################################
 """
 # 
 # @api_view (['GET', 'POST']) #DEcorador  decir cuales son los verbo htpp puede manejar los que estan debajo de:
@@ -50,9 +53,10 @@ def student_detail(request, pk):#para lo que usa a pk
     if request.method == 'DELETE':
         student.delete()
         return Response(status=status.HTTP_204_NO_CONTENT)
+"""
 
-######################################################## views basados en clases #################################################################################
-
+###################################### views basados en clases ############################################
+"""
 class studentlist(APIView): ############ clase sin pk
     def get(self,request):
         students = Student.objects.all()
@@ -119,12 +123,29 @@ class studentdetail(mixins.RetrieveModelMixin,mixins.UpdateModelMixin,mixins.Des
         return self.destroy(request, pk)
 """
 
-############################################ GENERIC VIEWS ##############################################
-####
+################################### GENERIC VIEWS ########################################
+class StudentPagination(PageNumberPagination):
+    page_size = 4
+
 class StudentList(generics.ListCreateAPIView):
     queryset = Student.objects.all()
     serializer_class = studentSerializer
+    pagination_class = StudentPagination
+    # filter_backends = [DjangoFilterBackend]
+    # filterset_fields = ['name', 'score']
+    # filter_backends = [filters.SearchFilter]
+    # search_fields = ['id', '^name', 'score']
+    # filter_backends = [filters.OrderingFilter]
+    # ordering_fields = ['id', 'name']
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['id', 'name', 'score']
+    authentication_classes = [BasicAuthentication]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
 
 class StudentDetail(generics.RetrieveUpdateDestroyAPIView):
     queryset = Student.objects.all()
     serializer_class = studentSerializer
+    authentication_classes = [BasicAuthentication]
+    permission_classes = [IsAuthenticated, DjangoModelPermissions]
+
+

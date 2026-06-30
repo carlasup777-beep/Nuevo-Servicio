@@ -29,10 +29,21 @@ ALLOWED_HOSTS = []
 
 
 # Application definition
+# REST_FRAMEWORK = {
+#     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
+#     'PAGE_SIZE': 4,
+#     'DEFAULT_RENDERER_CLASSES': 'rest_framework.authentication.BasicAuthentication',
+#     'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.permissions.IsAuthentication', 'rest_framework.permissions.DjangoModelPermissions'],
+# }
+
 REST_FRAMEWORK = {
     'DEFAULT_PAGINATION_CLASS': 'rest_framework.pagination.PageNumberPagination',
     'PAGE_SIZE': 4,
+    # 'DEFAULT_RENDERER_CLASSES': ['rest_framework.renderers.JSONRenderer','rest_framework.renderers.BrowsableAPIRenderer',],
+    'DEFAULT_AUTHENTICATION_CLASSES': ['rest_framework.authentication.BasicAuthentication'],
+    'DEFAULT_PERMISSION_CLASSES': ['rest_framework.permissions.IsAuthenticated','rest_framework.permissions.DjangoModelPermissions',],
 }
+
 
 INSTALLED_APPS = [
     'django.contrib.admin',
